@@ -1,3 +1,72 @@
 [
- {"project":"小說站閱讀體驗","title":"小說站閱讀體驗:站點實證版報告","version":1,"date":"2026-12-09","file":"novel-reading-ux/evidence-report_v1_2026-12-09.pdf"}
+ {
+  "project": "小說站閱讀體驗",
+  "title": "小說站閱讀體驗:站點實證版報告",
+  "version": 1,
+  "date": "2026-12-09",
+  "file": "novel-reading-ux/evidence-report_v1_2026-12-09.pdf"
+ },
+ {
+  "project": "語言學習",
+  "title": "德文名詞測驗規劃 German Noun Quiz Plan",
+  "version": "1",
+  "date": "2026-10-28",
+  "file": "language-learning/german-noun-quiz-plan_v1_2026-10-28.pdf"
+ },
+ {
+  "project": "設計",
+  "title": "設計標準 A standard for all design work",
+  "version": "2",
+  "date": "2026-11-16",
+  "file": "design/design-standards_v2_2026-11-16.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "Cloudflare Pages 公開版方案 Cloudflare Pages proposal",
+  "version": "1.1",
+  "date": "2026-11-03",
+  "file": "journal-for-far/cloudflare-plan_v1.1_2026-11-03.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "Cloudflare 架設指南 Cloudflare setup guide",
+  "version": "1",
+  "date": "2026-11-03",
+  "file": "journal-for-far/cloudflare-setup-guide_v1_2026-11-03.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "正式版缺口評估 Official edition gaps",
+  "version": "1",
+  "date": "2026-11-03",
+  "file": "journal-for-far/official-edition-gaps_v1_2026-11-03.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "GitHub 架構調整方案 Architecture change plan",
+  "version": "1",
+  "date": "2026-11-04",
+  "file": "journal-for-far/architecture-plan_v1_2026-11-04.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "編輯準則 Editorial guidelines",
+  "version": "2",
+  "date": "2026-11-03",
+  "file": "journal-for-far/editorial-guidelines_v2_2026-11-03.pdf"
+ },
+ {
+  "project": "遠方誌",
+  "title": "獨立網站的兩條路線 Independent website: two routes",
+  "version": "1",
+  "date": "2026-11-03",
+  "file": "journal-for-far/independent-site-plan_v1_2026-11-03.pdf"
+ },
+ {
+  "project": "單字網站",
+  "title": "單字網站 UI 統一提案（草案）",
+  "version": "3",
+  "date": "2026-11-09",
+  "file": "vocab-site/ui-proposal_v3_2026-11-09.pdf"
+ }
 ]
