@@ -1,6 +1,13 @@
 [
  {
   "project": "小說站閱讀體驗",
+  "title": "小說閱讀:跳出框架的形態清單",
+  "version": "1.0",
+  "date": "2026-12-10",
+  "file": "novel-reading-ux/reading-forms_v1.0_2026-12-10.pdf"
+ },
+ {
+  "project": "小說站閱讀體驗",
   "title": "小說站閱讀體驗:站點實證版報告",
   "version": "2",
   "date": "2026-12-09",
