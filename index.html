@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Documents</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mu:#6e6e73;--ln:#e5e5ea;--ac:#0a64d6}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f2f2f7;--mu:#98989f;--ln:#2c2c2e;--ac:#4aa3ff}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue",sans-serif;touch-action:manipulation}
+main{max-width:720px;margin:0 auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
+.q{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:2}
+input{width:100%;height:40px;font:16px inherit;font-family:inherit;color:var(--fg);background:transparent;border:1px solid var(--ln);border-radius:10px;padding:0 12px;outline:none}
+input:focus{border-color:var(--ac)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;height:40px;font-weight:600;font-size:15px;color:var(--mu);border-bottom:1px solid var(--ln);cursor:pointer}
+summary::-webkit-details-marker{display:none}.n{font-weight:400;font-size:13px}.r{display:flex;align-items:center;gap:10px}.c{width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}details:not([open]) .c{transform:rotate(-45deg) translate(-2px,-2px)}summary:active{opacity:.6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;height:52px;border-bottom:1px solid var(--ln);color:var(--fg);text-decoration:none}
+.row:active{background:var(--ln)}.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{flex:none;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.proj{margin-top:6px}#z,#e{color:var(--mu);padding:24px 0;text-align:center;font-size:15px}#e{display:none;color:var(--mu);padding:24px 0;text-align:center;font-size:15px}
+</style></head><body><main>
+<div class="q"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search"></div>
+<div id="z">No documents yet</div><div id="e">No results</div></main>
+<script>
+const q=document.getElementById('q'),e=document.getElementById('e');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let any=0;
+document.querySelectorAll('.proj').forEach(p=>{let c=0;p.querySelectorAll('.row').forEach(r=>{const s=!v||r.dataset.s.includes(v);r.style.display=s?'':'none';if(s)c++});p.style.display=c?'':'none';if(v)p.open=true;any+=c});
+e.style.display=any?'none':'block'});
+</script></body></html>
