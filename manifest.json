@@ -1,256 +1,263 @@
 [
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說站正式上線計畫與查核表",
-  "version": "1.0",
-  "date": "2026-12-11",
-  "file": "novel-reading-ux/launch-plan-checklist_v1.0_2026-12-11.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說閱讀:跳出框架的形態清單",
-  "version": "1.0",
-  "date": "2026-12-10",
-  "file": "novel-reading-ux/reading-forms_v1.0_2026-12-10.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說站閱讀體驗:站點實證版報告",
-  "version": "2",
-  "date": "2026-12-09",
-  "file": "novel-reading-ux/evidence-report_v2_2026-12-09.pdf"
- },
- {
-  "project": "語言學習",
-  "title": "德文名詞測驗規劃",
-  "version": "1",
-  "date": "2026-10-28",
-  "file": "language-learning/german-noun-quiz-plan_v1_2026-10-28.pdf"
- },
- {
-  "project": "設計",
-  "title": "設計標準",
-  "version": "2",
-  "date": "2026-11-16",
-  "file": "design/design-standards_v2_2026-11-16.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "Cloudflare Pages 公開版方案",
-  "version": "1.1",
-  "date": "2026-11-03",
-  "file": "journal-for-far/cloudflare-plan_v1.1_2026-11-03.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "Cloudflare 架設指南",
-  "version": "1",
-  "date": "2026-11-03",
-  "file": "journal-for-far/cloudflare-setup-guide_v1_2026-11-03.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "正式版缺口評估",
-  "version": "1",
-  "date": "2026-11-03",
-  "file": "journal-for-far/official-edition-gaps_v1_2026-11-03.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "GitHub 架構調整方案",
-  "version": "1",
-  "date": "2026-11-04",
-  "file": "journal-for-far/architecture-plan_v1_2026-11-04.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "編輯準則",
-  "version": "2",
-  "date": "2026-11-03",
-  "file": "journal-for-far/editorial-guidelines_v2_2026-11-03.pdf"
- },
- {
-  "project": "遠方誌",
-  "title": "獨立網站的兩條路線",
-  "version": "1",
-  "date": "2026-11-03",
-  "file": "journal-for-far/independent-site-plan_v1_2026-11-03.pdf"
- },
- {
-  "project": "單字網站",
-  "title": "單字網站 UI 統一提案（草案）",
-  "version": "3",
-  "date": "2026-11-09",
-  "file": "vocab-site/ui-proposal_v3_2026-11-09.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App UI/UX 提案",
-  "version": "1",
-  "date": "2026-11-16",
-  "file": "finance/ui-ux-proposal_v1_2026-11-16.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App 改版設計",
-  "version": "3",
-  "date": "2026-11-17",
-  "file": "finance/redesign_v3_2026-11-17.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App 改版審查",
-  "version": "3.1",
-  "date": "2026-11-19",
-  "file": "finance/review_v3.1_2026-11-19.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App 獨立審查",
-  "version": "1",
-  "date": "2026-11-18",
-  "file": "finance/independent-review_v1_2026-11-18.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 改版研究與提案",
-  "version": "3.4",
-  "date": "2026-12-09",
-  "file": "finance/bookkeeping-review-page_v3.4_2026-12-09.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App 字體選擇（網頁快照）",
-  "version": "1",
-  "date": "2026-12-09",
-  "file": "finance/font-options-page_v1_2026-12-09.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 App 配色選擇（網頁快照）",
-  "version": "1",
-  "date": "2026-12-09",
-  "file": "finance/color-options-page_v1_2026-12-09.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 改版審閱（網頁快照）",
-  "version": "3",
-  "date": "2026-12-09",
-  "file": "finance/redesign-review-page_v3_2026-12-09.pdf"
- },
- {
-  "project": "記帳",
-  "title": "記帳 v4 預覽（網頁快照）",
-  "version": "4",
-  "date": "2026-12-09",
-  "file": "finance/redesign-v4-page_v4_2026-12-09.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "狀態頁與單一資料家計劃",
-  "version": "2",
-  "date": "2026-12-07",
-  "file": "status/data-home-plan_v2_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "AGENTS.md 記錄與狀態頁計劃",
-  "version": "1",
-  "date": "2026-12-07",
-  "file": "status/agents-md-and-status-plan_v1_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "可攜式代理人記錄設計簡報",
-  "version": "1",
-  "date": "2026-12-07",
-  "file": "status/portable-records-brief_v1_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "代理人相容性檢查",
-  "version": "1",
-  "date": "2026-12-07",
-  "file": "status/agent-compat_v1_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "記錄、狀態頁與小工具整合計劃",
-  "version": "1",
-  "date": "2026-12-07",
-  "file": "status/consolidated-plan_v1_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "記錄統一審計與草稿",
-  "version": "3",
-  "date": "2026-12-07",
-  "file": "status/records-audit-summary_v3_2026-12-07.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "回放測試報告",
-  "version": "1",
-  "date": "2026-12-08",
-  "file": "status/replay-report_v1_2026-12-08.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "狀態小工具設計說明書",
-  "version": "7",
-  "date": "2026-12-08",
-  "file": "status/widget-design-spec_v7_2026-12-08.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "狀態小工具設計預覽",
-  "version": "4",
-  "date": "2026-12-08",
-  "file": "status/widget-design-preview_v4_2026-12-08.pdf"
- },
- {
-  "project": "狀態與記錄",
-  "title": "狀態小工具安裝指南（網頁快照）",
-  "version": "25",
-  "date": "2026-12-09",
-  "file": "status/widget-install-page_v25_2026-12-09.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說網站與閱讀平台考察報告",
-  "version": "1",
-  "date": "2026-12-09",
-  "file": "novel-reading-ux/platform-survey_v1_2026-12-09.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說閱讀網站計劃（依紀錄重建）",
-  "version": "1",
-  "date": "2026-12-09",
-  "file": "novel-reading-ux/initial-plan_v1_2026-12-09.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "小說站介面提案（依紀錄重建）",
-  "version": "1",
-  "date": "2026-12-09",
-  "file": "novel-reading-ux/interface-proposal_v1_2026-12-09.pdf"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "選擇模式第一版(草稿 6)",
-  "version": "0.6",
-  "date": "2026-12-09",
-  "file": "novel-reading-ux/drafts/choices-mode-v1_draft6_2026-12-09.pdf",
-  "status": "draft"
- },
- {
-  "project": "小說站閱讀體驗",
-  "title": "選擇模式第一版:已決定規格",
-  "version": "0.7",
-  "date": "2026-12-10",
-  "file": "novel-reading-ux/drafts/choices-mode-decided_v0.7_2026-12-10.pdf",
-  "status": "draft"
- }
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說站上線:產品差距與營運評估",
+    "version": "2.0",
+    "date": "2026-12-11",
+    "file": "novel-reading-ux/launch-readiness-assessment_v2.0_2026-12-11.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說站正式上線計畫與查核表",
+    "version": "1.0",
+    "date": "2026-12-11",
+    "file": "novel-reading-ux/launch-plan-checklist_v1.0_2026-12-11.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說閱讀:跳出框架的形態清單",
+    "version": "1.0",
+    "date": "2026-12-10",
+    "file": "novel-reading-ux/reading-forms_v1.0_2026-12-10.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說站閱讀體驗:站點實證版報告",
+    "version": "2",
+    "date": "2026-12-09",
+    "file": "novel-reading-ux/evidence-report_v2_2026-12-09.pdf"
+  },
+  {
+    "project": "語言學習",
+    "title": "德文名詞測驗規劃",
+    "version": "1",
+    "date": "2026-10-28",
+    "file": "language-learning/german-noun-quiz-plan_v1_2026-10-28.pdf"
+  },
+  {
+    "project": "設計",
+    "title": "設計標準",
+    "version": "2",
+    "date": "2026-11-16",
+    "file": "design/design-standards_v2_2026-11-16.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "Cloudflare Pages 公開版方案",
+    "version": "1.1",
+    "date": "2026-11-03",
+    "file": "journal-for-far/cloudflare-plan_v1.1_2026-11-03.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "Cloudflare 架設指南",
+    "version": "1",
+    "date": "2026-11-03",
+    "file": "journal-for-far/cloudflare-setup-guide_v1_2026-11-03.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "正式版缺口評估",
+    "version": "1",
+    "date": "2026-11-03",
+    "file": "journal-for-far/official-edition-gaps_v1_2026-11-03.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "GitHub 架構調整方案",
+    "version": "1",
+    "date": "2026-11-04",
+    "file": "journal-for-far/architecture-plan_v1_2026-11-04.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "編輯準則",
+    "version": "2",
+    "date": "2026-11-03",
+    "file": "journal-for-far/editorial-guidelines_v2_2026-11-03.pdf"
+  },
+  {
+    "project": "遠方誌",
+    "title": "獨立網站的兩條路線",
+    "version": "1",
+    "date": "2026-11-03",
+    "file": "journal-for-far/independent-site-plan_v1_2026-11-03.pdf"
+  },
+  {
+    "project": "單字網站",
+    "title": "單字網站 UI 統一提案（草案）",
+    "version": "3",
+    "date": "2026-11-09",
+    "file": "vocab-site/ui-proposal_v3_2026-11-09.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App UI/UX 提案",
+    "version": "1",
+    "date": "2026-11-16",
+    "file": "finance/ui-ux-proposal_v1_2026-11-16.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App 改版設計",
+    "version": "3",
+    "date": "2026-11-17",
+    "file": "finance/redesign_v3_2026-11-17.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App 改版審查",
+    "version": "3.1",
+    "date": "2026-11-19",
+    "file": "finance/review_v3.1_2026-11-19.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App 獨立審查",
+    "version": "1",
+    "date": "2026-11-18",
+    "file": "finance/independent-review_v1_2026-11-18.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 改版研究與提案",
+    "version": "3.4",
+    "date": "2026-12-09",
+    "file": "finance/bookkeeping-review-page_v3.4_2026-12-09.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App 字體選擇（網頁快照）",
+    "version": "1",
+    "date": "2026-12-09",
+    "file": "finance/font-options-page_v1_2026-12-09.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 App 配色選擇（網頁快照）",
+    "version": "1",
+    "date": "2026-12-09",
+    "file": "finance/color-options-page_v1_2026-12-09.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 改版審閱（網頁快照）",
+    "version": "3",
+    "date": "2026-12-09",
+    "file": "finance/redesign-review-page_v3_2026-12-09.pdf"
+  },
+  {
+    "project": "記帳",
+    "title": "記帳 v4 預覽（網頁快照）",
+    "version": "4",
+    "date": "2026-12-09",
+    "file": "finance/redesign-v4-page_v4_2026-12-09.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "狀態頁與單一資料家計劃",
+    "version": "2",
+    "date": "2026-12-07",
+    "file": "status/data-home-plan_v2_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "AGENTS.md 記錄與狀態頁計劃",
+    "version": "1",
+    "date": "2026-12-07",
+    "file": "status/agents-md-and-status-plan_v1_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "可攜式代理人記錄設計簡報",
+    "version": "1",
+    "date": "2026-12-07",
+    "file": "status/portable-records-brief_v1_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "代理人相容性檢查",
+    "version": "1",
+    "date": "2026-12-07",
+    "file": "status/agent-compat_v1_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "記錄、狀態頁與小工具整合計劃",
+    "version": "1",
+    "date": "2026-12-07",
+    "file": "status/consolidated-plan_v1_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "記錄統一審計與草稿",
+    "version": "3",
+    "date": "2026-12-07",
+    "file": "status/records-audit-summary_v3_2026-12-07.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "回放測試報告",
+    "version": "1",
+    "date": "2026-12-08",
+    "file": "status/replay-report_v1_2026-12-08.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "狀態小工具設計說明書",
+    "version": "7",
+    "date": "2026-12-08",
+    "file": "status/widget-design-spec_v7_2026-12-08.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "狀態小工具設計預覽",
+    "version": "4",
+    "date": "2026-12-08",
+    "file": "status/widget-design-preview_v4_2026-12-08.pdf"
+  },
+  {
+    "project": "狀態與記錄",
+    "title": "狀態小工具安裝指南（網頁快照）",
+    "version": "25",
+    "date": "2026-12-09",
+    "file": "status/widget-install-page_v25_2026-12-09.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說網站與閱讀平台考察報告",
+    "version": "1",
+    "date": "2026-12-09",
+    "file": "novel-reading-ux/platform-survey_v1_2026-12-09.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說閱讀網站計劃（依紀錄重建）",
+    "version": "1",
+    "date": "2026-12-09",
+    "file": "novel-reading-ux/initial-plan_v1_2026-12-09.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "小說站介面提案（依紀錄重建）",
+    "version": "1",
+    "date": "2026-12-09",
+    "file": "novel-reading-ux/interface-proposal_v1_2026-12-09.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "選擇模式第一版(草稿 6)",
+    "version": "0.6",
+    "date": "2026-12-09",
+    "file": "novel-reading-ux/drafts/choices-mode-v1_draft6_2026-12-09.pdf",
+    "status": "draft"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "選擇模式第一版:已決定規格",
+    "version": "0.7",
+    "date": "2026-12-10",
+    "file": "novel-reading-ux/drafts/choices-mode-decided_v0.7_2026-12-10.pdf",
+    "status": "draft"
+  }
 ]
