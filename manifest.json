@@ -1,6 +1,13 @@
 [
  {
   "project": "小說站閱讀體驗",
+  "title": "小說站正式上線計畫與查核表",
+  "version": "1.0",
+  "date": "2026-12-11",
+  "file": "novel-reading-ux/launch-plan-checklist_v1.0_2026-12-11.pdf"
+ },
+ {
+  "project": "小說站閱讀體驗",
   "title": "小說閱讀:跳出框架的形態清單",
   "version": "1.0",
   "date": "2026-12-10",
