@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小說站資料儲存:六類需求的做法與方案</title>
+<style>
+:root{--ink:#24282e;--body:#3d434b;--muted:#6b7280;--soft:#8a919b;--accent:#1a6e5a;--line:#e7e2da;--bg:#faf8f4;--card:#f2eee7;--warn:#8a5a00;--warnbg:#fbf3e4;--alert:#b3261e;--alertbg:#fdf0ee;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang SC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--body);line-height:1.85;font-size:16px;}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 64px;}
+h1{color:var(--ink);font-size:1.85em;line-height:1.4;letter-spacing:.02em;margin-bottom:6px;}
+.meta{color:var(--accent);font-size:.85em;font-weight:600;letter-spacing:.06em;margin-bottom:22px;}
+p{margin:0 0 16px;}
+strong{color:var(--ink);}
+.lede{font-size:1.05em;color:var(--ink);}
+.box{background:var(--card);border-radius:12px;padding:18px 20px;margin:0 0 20px;font-size:.95em;}
+.warnbox{background:var(--warnbg);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:14px 18px;margin:0 0 20px;font-size:.95em;}
+.alertbox{background:var(--alertbg);border-left:4px solid var(--alert);border-radius:0 10px 10px 0;padding:14px 18px;margin:0 0 20px;font-size:.95em;}
+.kicker{color:var(--soft);font-size:.8em;font-weight:600;letter-spacing:.14em;margin:40px 0 6px;}
+h2{color:var(--ink);font-size:1.35em;margin:0 0 14px;}
+h3{color:var(--ink);font-size:1.06em;margin:26px 0 8px;}
+ul,ol{margin:0 0 18px;padding-left:24px;}
+li{margin-bottom:10px;}
+.small{font-size:.88em;color:var(--muted);}
+.tag{display:inline-block;font-size:.78em;font-weight:700;letter-spacing:.06em;padding:2px 10px;border-radius:999px;background:var(--card);color:var(--accent);vertical-align:middle;margin-left:8px;}
+.tag.defer{color:var(--warn);}
+.tag.reject{color:var(--alert);}
+.opt{border-top:1px solid var(--line);padding:16px 0 6px;}
+.opt h3{margin-top:0;}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 12px;background:#fff;font-size:.92em;}
+.vcard h4{margin:0 0 6px;color:var(--ink);font-size:1.02em;}
+.vcard p{margin:0 0 4px;}
+.vcard .lbl{color:var(--ink);font-weight:700;}
+a{color:var(--accent);text-decoration:none;word-break:break-all;}
+a:hover{text-decoration:underline;}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0;}
+.foot{font-size:.85em;color:var(--soft);margin-top:36px;}
+.src{font-size:.88em;}
+.src li{margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>小說站資料儲存:六類需求的做法與方案</h1>
+<p class="meta">公開研究簡報 · 2026 年 12 月 11 日查證</p>
+
+<p class="lede">研究各家閱讀網站與開源專案的實際做法後,它們都指向同一個方向:<strong>內容和讀者狀態分開存</strong>。沿著這個方向,六類儲存需求大多有現成工具可以直接用或小幅整合;而讀者帳號是明確需求,本簡報把它獨立成一類來比較 Google 登入的方案。真正要先決定的不是儲存技術,而是內容從哪裡來。</p>
+
+<div class="box"><strong>原則:</strong>直接用優先,整合進現有網站其次,不自建伺服器。每個選項標四件事:使用模式(直接用 / 整合 / 暫緩 / 不採用)、直接做法、一次性與持續成本、授權條款,以及可行性是<strong>已驗證</strong>還是<strong>待測試</strong>。標記「觀察」是在網站上實際看到的介面行為;標記「文件」是官方或專案文件寫的作法。介面觀察不能推定站方伺服器怎麼存,兩者分開標示。本簡報只使用公開文件、公開開源專案與公開頁面,沒有繞過任何網站的存取控制。</div>
+
+<p class="kicker">各家怎麼存</p>
+<h2>其他網站和專案的實際做法</h2>
+
+<h3>內容網站:小說狂人、半夏小說、嗶哩輕小說(觀察)</h3>
+<ul>
+<li><strong>小說狂人 czbooks.net:</strong>書頁直接顯示收藏數、觀看數和評論區,「繼續閱讀」按鈕標明要登入。這些是介面可見的功能;站方實際如何儲存收藏與進度,沒有公開文件,無法從介面推定。</li>
+<li><strong>半夏小說 banxia.tw:</strong>以自動化瀏覽器開啟時直接遇到滑塊驗證,未繞過;同一品牌還有多個鏡像域名。</li>
+<li><strong>嗶哩輕小說 tw.linovelib.com:</strong>首頁有會員書評和頭像,顯示有會員體系。</li>
+</ul>
+<p>從介面可以確認的是:<strong>觀察到的這三個內容網站都有讀者帳號功能</strong>(收藏、進度、評論)。樣本雖小,但與商業閱讀 App 的常見配置一致,值得把讀者帳號當成正式需求對待;這些網站也明確防爬。至於自建伺服器加會員系統的路線,維護成本高,不符合不自建伺服器的原則。</p>
+
+<h3>開源閱讀 App:閱讀 Legado、LNReader、QuickNovel(文件)</h3>
+<ul>
+<li><strong>共同模式:</strong>內容從來源站即時抓取或下載到裝置;書架、進度、設定存在本機資料庫;跨裝置靠匯出檔或使用者自備的網路儲存,不需要自己的伺服器。各 app 作法不同,不是所有 app 都用 WebDAV。</li>
+<li><strong>閱讀 Legado 的 WebDAV 備份(程式碼文件):</strong>整包 zip(書架、書源、設定各一個 json)存進<strong>使用者自己的</strong> WebDAV,預設伺服器是堅果雲(dav.jianguoyun.com),按日期和裝置命名,每天自動;閱讀進度則每本書一個 json 單獨同步(文件中的範例路徑:…/legado/bookProgress/三体_刘慈欣.json)。文件還記載堅果雲有 700 個檔案的列表上限警告。</li>
+<li><strong>LNReader(MIT):</strong>文件記載本機備份封裝,備份檔含 bookshelf.json 等資料;app 本身不帶任何來源,官方只維護一個外掛清單 repo,來源以外掛方式安裝。</li>
+<li><strong>QuickNovel(GPL-3.0):</strong>把小說下載成 epub 存本機;發布頁附「不代管內容」的聲明,該聲明的法律效果未經檢驗。</li>
+</ul>
+
+<h3>開源小說站系統與自架書庫(文件)</h3>
+<ul>
+<li><strong>novel-plus 小說精品屋(Apache-2.0):</strong>Java CMS,內建爬蟲模組把外站內容採進 MySQL。代表「內容入庫自建平台」路線,需要常開伺服器。</li>
+<li><strong>Calibre-Web(GPL-3.0)、Kavita(GPL-3.0)、Komga(MIT):</strong>自架書庫,內容就是檔案目錄(EPUB/PDF/CBZ),資料庫只做索引和帳號;需要自己準備一台機器。</li>
+</ul>
+
+<div class="alertbox"><strong>前車之鑑:</strong>閱讀 Legado(GitHub 上 4.7 萬星)約在 2026 年 5 月發出公告(時間依 repo 顯示的 commit 時間推估):因侵權行為承擔法律責任,已刪除專案內容,並規勸所有人停止侵權相關行為。原 repo 現在只剩一篇公告。爬取再轉載的路線有實際的法律後果。來源:<a href="https://github.com/gedoor/legado">github.com/gedoor/legado</a></div>
+
+<hr>
+
+<p class="kicker">需求一</p>
+<h2>正文與章節:預覽與正式分開</h2>
+<p><strong>建議組合:</strong>預覽與編輯階段用 GitHub Pages,正式站用 Cloudflare Pages。本次比較沒有找到需要改變這個組合的證據,所以維持。</p>
+
+<div class="opt"><h3>1. GitHub Pages(預覽站)<span class="tag">直接用</span></h3>
+<p><strong>做法:</strong>repo 開 Pages,build 完即預覽。<strong>成本:</strong>免費。<strong>限制(官方文件):</strong>每站 1GB、每月 100GB 軟上限、單檔上限 100MiB、條款禁止拿來當商業 SaaS。估算:一部 300 萬字長篇純文字約 10MB,1GB 大約放 50 到 100 部。</p></div>
+
+<div class="opt"><h3>2. Cloudflare Pages(正式站)<span class="tag">直接用</span></h3>
+<p><strong>做法:</strong>同一個 build 產物上傳到 Cloudflare Pages。<strong>成本:</strong>免費方案。<strong>限制(官方文件):</strong>每站 20,000 個檔案、單檔 25MiB、每月 500 次建置、每帳號 100 個專案;每章一檔大約可放 2 萬章。<strong>待測試:</strong>實際部署流程試跑一次(技術適用性依文件,測試未執行)。</p></div>
+
+<div class="opt"><h3>3. Cloudflare R2(檔案更多或插圖變多時)<span class="tag defer">暫緩</span></h3>
+<p><strong>做法:</strong>物件儲存,章節或圖片超過 Pages 上限時搬過去。<strong>成本(官方定價頁):</strong>每月 10GB 儲存、100 萬次寫入(Class A)、1,000 萬次讀取(Class B)以內免費,外送流量免費;官方 2026-12-08 公告:Standard 儲存費自 2027-01-01(新訂閱)與 2027-03-15(既有訂閱)起從 $0.015 調為 $0.0185/GB-月,外送流量維持免費(changelog 已直接查證,連結見來源)。<strong>注意:</strong>啟用 R2 需要在 Cloudflare 帳號完成訂閱的結帳流程(官方文件原文:complete the checkout flow),超出免費額度會計費;這是帳號與可能計費的步驟,由網站擁有者決定,不是保證零成本、零新服務。</p></div>
+
+<div class="opt"><h3>4. 資料庫 CMS(novel-plus 模式)<span class="tag reject">不採用</span></h3>
+<p>要常開一台 Java 伺服器並持續維運;內容入庫轉載有法律風險(見需求六)。授權雖是 Apache-2.0 可以改造,維護量不適合小型網站的規模。</p></div>
+
+<p class="kicker">需求二</p>
+<h2>圖片與插圖</h2>
+
+<div class="opt"><h3>1. 跟正文放同一個 repo<span class="tag">直接用</span></h3>
+<p><strong>做法:</strong>插圖跟章節一起進 build。GitHub 單檔上限 100MiB、官方建議倉庫小於 1GB(官方文件)。<strong>成本:</strong>零新增。</p></div>
+
+<div class="opt"><h3>2. 建置時自動壓成 WebP<span class="tag defer">整合</span></h3>
+<p><strong>做法:</strong>一次性寫進 build 流程的小腳本,之後零成本;可明顯省流量和容量。</p></div>
+
+<div class="opt"><h3>3. 圖庫變大後搬 R2<span class="tag defer">暫緩</span></h3>
+<p>Cloudflare 官方文件也建議超過 25MiB 的大檔放 R2;啟用條件同需求一第 3 項。</p></div>
+
+<p class="kicker">需求三</p>
+<h2>索引與搜尋</h2>
+
+<div class="opt"><h3>1. Pagefind(建議試行)<span class="tag">直接用</span></h3>
+<p><strong>做法(文件):</strong>build 完跑 npx pagefind 對輸出目錄建索引,頁面加一行 script 就有搜尋 UI;索引切成小塊,官方稱 1 萬頁的站全站搜尋傳輸量不到 300kB。<strong>中文支援(官方文件):</strong>中文屬於 Pagefind 的 specialized languages,分詞只在 extended release 提供,而 npx pagefind 預載的就是 extended release;分詞可用,但不支援詞幹提取(stemming)。<strong>授權:</strong>MIT。<strong>成本:</strong>零,不用伺服器。<strong>待測試:</strong>在實際中文網站跑一次,確認分詞效果與索引大小(測試未執行)。</p></div>
+
+<div class="opt"><h3>2. 自寫 JSON 索引(小型網站可行)<span class="tag defer">整合</span></h3>
+<p><strong>做法:</strong>build 時產生章節清單 JSON,前端即時篩選;零依賴、中文分詞自己處理,功能有限但規模小時夠用,之後再換也不浪費。</p></div>
+
+<div class="opt"><h3>3. FlexSearch(備案)<span class="tag defer">整合</span></h3>
+<p><strong>授權:</strong>Apache-2.0 的瀏覽器端搜尋庫;中文要自己餵分詞,維護量比 Pagefind 多。</p></div>
+
+<p class="kicker">需求四</p>
+<h2>讀者帳號與狀態同步(明確需求)</h2>
+<p>讀者帳號功能在觀察到的同類網站上都存在(介面觀察,樣本有限),也是這個專案的明確需求。比較三個 Google 登入方案;重點是 Google 登入,網站不需要自己寄驗證信,所以 email 發送額度不是決定因素。</p>
+
+<div class="opt"><h3>1. Firebase Authentication(Google 登入)+ Cloud Firestore<span class="tag">直接用</span></h3>
+<p><strong>做法(文件):</strong>在 Firebase 主控台啟用 Google 登入提供者,靜態頁用官方 Web SDK 登入;每位讀者的書架/進度/設定存成 Firestore 裡自己 uid 下的文件,用安全性規則限制只能讀寫自己的資料。<strong>成本(官方定價頁,2026-12-11 查證):</strong>Spark 方案的「Other Authentication services」列為 No-cost(Google 這類聯合登入屬此類;計費的是 Phone Auth,按 SMS 計);Spark 另有每日 DAU 上限(官方 Auth limits 文件)。升級成「Firebase Authentication with Identity Platform」則 50K MAU 以內 no-cost。Firestore 免費額度:1GiB 儲存、每日 5 萬次讀、2 萬次寫。<strong>一次性工作:</strong>開 Firebase 專案(需要網站擁有者的 Google 帳號授權)、寫安全性規則、做登入按鈕。<strong>持續成本:</strong>免費額度內零。<strong>待測試:</strong>iPhone Safari 上 Google 登入跳轉的實際體驗(需先開專案,測試未執行)。</p></div>
+
+<div class="opt"><h3>2. Supabase Auth(Google 登入)+ Postgres<span class="tag">直接用</span></h3>
+<p><strong>做法(文件):</strong>官方文件有 Google 登入流程(signInWithOAuth;需在 Google Auth Platform console 建立 OAuth client 並設定 callback URL),資料表用 Row Level Security 限制每人只能動自己的列。<strong>成本(官方定價頁):</strong>免費方案 50,000 月活躍使用者、500MB 資料庫、5GB 流量;<strong>限制:</strong>免費專案閒置一週會暫停、最多 2 個專案。<strong>一次性工作:</strong>開 Supabase 專案(需網站擁有者授權)、設 RLS、做登入按鈕。<strong>待測試:</strong>同上的 iPhone 登入體驗(測試未執行)。</p></div>
+
+<div class="opt"><h3>3. PocketBase(自架後端)<span class="tag reject">不採用(現階段)</span></h3>
+<p>單一執行檔、SQLite、內建 Google 等 OAuth2 登入(MIT);但要自己準備並維運一台機器,違反「不自建伺服器」的原則。</p></div>
+
+<div class="opt"><h3>4. Cloudflare D1 / KV、Turso、Neon 自寫後端<span class="tag reject">不採用(現階段)</span></h3>
+<p>都要自己寫並維運一個 API 和登入流程。額度雖有免費層(D1 免費 10 個資料庫共 5GB;KV 每日 10 萬次讀取;Turso、Neon 各有免費方案,官方文件),但等於自己重做託管服務已經做好的事。</p></div>
+
+<p class="kicker">需求五</p>
+<h2>備份、匯出與遷移</h2>
+<p>讀者帳號上線後,匯出和備份仍然需要:換裝置、換服務、或帳號系統出問題時的保險。WebDAV 是這裡的一個<strong>備份/匯出選項</strong>,不是帳號的替代品。</p>
+
+<div class="opt"><h3>1. git 倉庫本身就是內容備份<span class="tag">直接用</span></h3>
+<p>每次更新都有版本歷史,零成本;建議再加一個獨立的 mirror(一次性設定),避免單一平台。</p></div>
+
+<div class="opt"><h3>2. 匯出格式對齊 Legado 範式<span class="tag defer">整合</span></h3>
+<p>一個檔案打包書架、進度、設定,換裝置一次還原;工程小。</p></div>
+
+<div class="opt"><h3>3. WebDAV 備份(選項,待評估)<span class="tag defer">整合</span></h3>
+<p><strong>做法(文件):</strong>照 Legado 的範式,備份檔用 HTTPS PUT 存進讀者自己的 WebDAV。堅果雲免費方案每月 1GB 上傳、3GB 下載(官方說明);不用網站的伺服器,金鑰在讀者自己手上。<strong>待測試:</strong>瀏覽器對堅果雲 WebDAV 的寫入(跨域與登入方式)還沒驗證過,可能不可行。</p></div>
+
+<p class="kicker">需求六</p>
+<h2>內容來源與法律界線</h2>
+
+<div class="warnbox"><strong>法律界線:</strong>依台灣著作權法,抓取內容存下來是「重製」(第 22 條),放上自己的網站是「公開傳輸」(第 26-1 條);全文轉載很難主張合理使用(第 65 條)。閱讀 Legado 就是因此承擔法律責任並刪除專案。法條來源:全國法規資料庫(law.moj.gov.tw)與法律評析文章,連結見來源。</div>
+
+<ul>
+<li><strong>可用的內容管道:</strong>公版書(Project Gutenberg 中文區、青空文庫、Standard Ebooks)、作者投稿或授權、平台官方允許的 API 或轉載授權。</li>
+<li><strong>「自己的採集規則」只該對授權來源使用:</strong>半夏小說的滑塊驗證顯示,這類內容站明確拒絕自動取用。</li>
+<li><strong>免責聲明的定位:</strong>QuickNovel 這類 App 在發布頁附「不代管內容」的聲明;該聲明的法律效果未經檢驗,也不能從聲明的存在推定轉載內容的人可以免責。</li>
+</ul>
+
+<p class="kicker">提醒</p>
+<h2>授權條款 ≠ 內容權利</h2>
+<p>上面每個開源專案標的 MIT、Apache-2.0、GPL-3.0 都是<strong>程式碼</strong>的授權,只代表可以怎麼用、改、整合那個工具;它不包含工具所抓取內容的任何權利。內容的權利歸屬與可用範圍,要依各作品的授權個別確認。</p>
+
+<p class="kicker">總結</p>
+<h2>逐需求結論表</h2>
+<div class="vcard"><h4>正文與章節 <span class="tag">直接用</span></h4><p><span class="lbl">方案:</span>GitHub Pages(預覽)+ Cloudflare Pages(正式)</p><p><span class="lbl">誰執行:</span>站方在本機與託管設定內完成</p><p><span class="lbl">一次性:</span>部署流程設定與試跑</p><p><span class="lbl">持續成本:</span>免費額度內零(官方文件)</p></div>
+<div class="vcard"><h4>圖片插圖 <span class="tag">直接用 + 整合</span></h4><p><span class="lbl">方案:</span>同 repo + 建置時壓 WebP</p><p><span class="lbl">誰執行:</span>站方本機</p><p><span class="lbl">一次性:</span>壓圖腳本</p><p><span class="lbl">持續成本:</span>零</p></div>
+<div class="vcard"><h4>索引搜尋 <span class="tag">直接用(試行)</span></h4><p><span class="lbl">方案:</span>Pagefind</p><p><span class="lbl">誰執行:</span>站方本機</p><p><span class="lbl">一次性:</span>加進 build 流程</p><p><span class="lbl">持續成本:</span>零</p></div>
+<div class="vcard"><h4>讀者帳號 <span class="tag">直接用</span></h4><p><span class="lbl">方案:</span>Firebase Authentication + Firestore,或 Supabase Auth(二擇一)</p><p><span class="lbl">誰執行:</span>開專案需網站擁有者授權,之後站方實作</p><p><span class="lbl">一次性:</span>開專案、安全規則、登入 UI</p><p><span class="lbl">持續成本:</span>免費額度內零(官方文件);超過依官方定價</p></div>
+<div class="vcard"><h4>備份匯出 <span class="tag">直接用 + 整合</span></h4><p><span class="lbl">方案:</span>git 版本歷史 + 匯出檔;WebDAV 待評估</p><p><span class="lbl">誰執行:</span>站方本機可做;WebDAV 由讀者自備</p><p><span class="lbl">一次性:</span>匯出格式調整</p><p><span class="lbl">持續成本:</span>零(讀者用自己的 WebDAV 額度)</p></div>
+<div class="vcard"><h4>內容來源 <span class="tag">原則</span></h4><p><span class="lbl">方案:</span>只用公版、投稿、授權管道</p><p><span class="lbl">誰執行:</span>網站擁有者決策</p></div>
+
+<p class="kicker">下一步</p>
+<h2>建議先做的測試(技術適用性依文件;以下測試都還沒執行)</h2>
+<ol>
+<li>在實際中文網站跑一次 Pagefind,驗證中文分詞效果和索引大小(本機可做)。</li>
+<li>把網站部署到 Cloudflare Pages 試跑一次,確認正式站流程(需託管帳號設定)。</li>
+<li>測試瀏覽器端直接寫入堅果雲 WebDAV(跨域和驗證方式,可能不可行;本機可試)。</li>
+<li>iPhone Safari 實測 Firebase 與 Supabase 的 Google 登入跳轉體驗(需先開專案,屬網站擁有者的帳號授權)。</li>
+</ol>
+<p class="small">前兩項不需要新增服務;Firebase / Supabase 開專案與 R2 訂閱都是帳號步驟,是否啟用由網站擁有者決定。</p>
+
+<hr>
+
+<p class="kicker">來源</p>
+<h2>本頁依據</h2>
+<ul class="src">
+<li><strong>官方文件:</strong><a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare R2 定價</a>、<a href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/">R2 2027 調價公告</a>、<a href="https://developers.cloudflare.com/r2/get-started/">R2 啟用說明</a>、<a href="https://developers.cloudflare.com/pages/platform/limits/">Cloudflare Pages 限制</a>、<a href="https://developers.cloudflare.com/d1/platform/limits/">D1 限制</a>、<a href="https://developers.cloudflare.com/kv/platform/limits/">KV 限制</a>;<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">GitHub Pages 限制</a>、<a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github">GitHub 大檔案說明</a>;<a href="https://firebase.google.com/pricing">Firebase 定價</a>、<a href="https://firebase.google.com/docs/firestore/quotas">Firestore 額度</a>、<a href="https://firebase.google.com/docs/auth/limits">Firebase Authentication 限制</a>;<a href="https://supabase.com/pricing">Supabase 定價</a>、<a href="https://supabase.com/docs/guides/auth/social-login/auth-google">Supabase Google 登入文件</a>;<a href="https://turso.tech/pricing">Turso 定價</a>、<a href="https://neon.com/pricing">Neon 定價</a>、<a href="https://help.jianguoyun.com/?p=29">堅果雲流量說明</a>。</li>
+<li><strong>專案文件:</strong><a href="https://github.com/gedoor/legado">閱讀 Legado(公告)</a>、<a href="https://deepwiki.com/dlgt7/legado/5.2-webdav-backup-and-synchronization">Legado WebDAV 備份程式碼分析(DeepWiki,社群鏡像)</a>、<a href="https://github.com/LNReader/lnreader">LNReader</a> 與 <a href="https://www.lnreader.app/plugins">外掛清單</a>、<a href="https://github.com/LagradOst/QuickNovel">QuickNovel</a>、<a href="https://github.com/201206030/novel-plus">novel-plus</a>、<a href="https://github.com/janeczku/calibre-web">Calibre-Web</a>、<a href="https://www.kavitareader.com/">Kavita</a>、<a href="https://komga.org/">Komga</a>、<a href="https://pocketbase.io/docs/authentication/">PocketBase</a>、<a href="https://pagefind.app/docs/multilingual/">Pagefind 多語系文件</a>、<a href="https://github.com/nextapps-de/flexsearch">FlexSearch</a>。</li>
+<li><strong>介面觀察:</strong><a href="https://czbooks.net/">小說狂人</a>、<a href="https://www.banxia.tw/">半夏小說</a>、<a href="https://tw.linovelib.com/">嗶哩輕小說</a>(2026-12-11 查證)。</li>
+<li><strong>法律與內容管道:</strong><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0070017">著作權法(全國法規資料庫)</a>、<a href="https://easy-law.net/blog/ip/copyright/web-scraping-copyright/">網路爬蟲著作權解析</a>、<a href="https://www.gutenberg.org/browse/languages/zh">Project Gutenberg 中文區</a>、<a href="https://www.aozora.gr.jp/">青空文庫</a>、<a href="https://standardebooks.org/">Standard Ebooks</a>。</li>
+</ul>
+
+<p class="foot">所有額度與價格於 2026-12-11 查證,以各官方頁面為準;Cloudflare 已公告 R2 於 2027 年起調漲儲存費。Legado 公告時間依 repo 顯示「7 個月前」推估。本頁是公開研究結果,只使用公開文件與公開頁面,未繞過任何網站的存取控制。</p>
+
+</div>
+</body>
+</html>
