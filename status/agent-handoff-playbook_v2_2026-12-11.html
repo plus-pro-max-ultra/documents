@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Handoff Playbook / 代理交接手冊</title>
+<style>
+  :root { --ink:#1c2430; --mut:#5b6675; --line:#e3e8ef; --card:#f7f9fb; --accent:#1f6feb; --ok:#0f7b3d; --hold:#9a5b00; --warn:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:720px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:22px; line-height:1.35; margin:8px 0 2px; }
+  .meta { color:var(--mut); font-size:13px; margin-bottom:18px; }
+  h2 { font-size:17px; margin:26px 0 8px; padding-top:14px; border-top:1px solid var(--line); }
+  h3 { font-size:15px; margin:16px 0 4px; }
+  p { margin:8px 0; }
+  ul,ol { margin:6px 0 10px; padding-left:22px; }
+  li { margin:4px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; border-radius:999px; padding:1px 10px; margin-right:6px; vertical-align:2px; }
+  .tag.ok { background:#e3f4e8; color:var(--ok); }
+  .tag.hold { background:#fdf0dd; color:var(--hold); }
+  .tag.info { background:#e5efff; color:var(--accent); }
+  .tag.warn { background:#fde8e6; color:var(--warn); }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; table-layout:fixed; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; overflow-wrap:break-word; word-break:break-word; }
+  th { background:var(--card); }
+  .mut { color:var(--mut); font-size:13px; }
+  a { color:var(--accent); word-break:break-all; }
+  .lang { margin-top:34px; padding-top:6px; border-top:3px solid var(--ink); }
+  code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 4px; font-size:13px; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:12.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:break-word; word-break:break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Agent Handoff Playbook: A Shared Rules Workspace and Bounded Tasks</h1>
+<div class="meta">v1 · 2026-12-11 · English first, Traditional Chinese below · A generic, reusable playbook</div>
+
+<h2>1. What this is</h2>
+<p>A practical playbook for handing bounded tasks to other agents, including agents that operate a local browser and domain specialists, while keeping one shared rules workspace that every agent reads. It covers the workspace structure, what each agent actually reads, how to package a task, and how to review and roll back. It assumes nothing about any particular setup; apply the gates in section 9 before widening access.</p>
+
+<h2>2. The data space structure</h2>
+<p>Keep the rules workspace as one private Git repository with a predictable layout:</p>
+<pre>workspace/
+  AGENTS.md
+  policies/
+  preferences/
+  projects/&lt;name&gt;/
+    AGENTS.md
+    RUNBOOK.md
+  schedules/
+  exports/</pre>
+<ul>
+<li><code>AGENTS.md</code>: root rules, read first. <code>policies/</code>: authority, privacy, spending limits. <code>preferences/</code>: style, language, work process.</li>
+<li><code>projects/&lt;name&gt;/</code>: one folder per project; its AGENTS.md holds project rules, its RUNBOOK.md how recurring work is done.</li>
+<li><code>schedules/</code>: routines and times. <code>exports/</code>: scoped packets, generated fresh per task.</li>
+<li>Tracked files carry a version and date line. When a packet is generated, <strong>stamp it with the source commit</strong> (<code>git rev-parse</code>) and the export date: the hash lives on the exported packet, never inside a tracked file, since a file cannot contain its own commit hash. This is what makes "did you load the right rules" checkable instead of assumed.</li>
+<li>Nothing secret belongs here: no tokens, passwords, card numbers, or private account data. Credentials stay in a secret store and are never part of a packet.</li>
+<li>Generate exports, never hand over the repository. Section 7 defines the scoped packet.</li>
+</ul>
+
+<h2>3. What each agent reads (official docs, checked 2026-12-11)</h2>
+<table>
+<tr><th>Agent</th><th>Instruction discovery</th><th>Exact caveats</th></tr>
+<tr><td>Claude Code</td><td>Reads AGENTS.md natively when no CLAUDE.md exists in or above the working directory; a CLAUDE.md, if present, wins by default, and a one-line <code>@AGENTS.md</code> import covers other setups.</td><td>Requires v2.1.277 or later and the built-in AGENTS.md plugin enabled; some session types are excluded on versions before v2.1.281. Check your version before relying on this.</td></tr>
+<tr><td>Codex</td><td>Reads a global <code>~/.codex/AGENTS.md</code>, then per-directory AGENTS.md files from the project root down.</td><td>Combined guidance is capped at 32 KiB by default (<code>project_doc_max_bytes</code>); oversized rule sets are silently truncated past the cap, so split across directories or raise the limit deliberately.</td></tr>
+<tr><td>Hermes Agent</td><td>Treats AGENTS.md as its primary project context file, merging the chain from the git root to the working directory; SOUL.md is a global identity file loaded independently.</td><td>Only one project context type loads per session (a <code>.hermes.md</code> would shadow AGENTS.md); symlinks resolving outside the project root are ignored.</td></tr>
+</table>
+<p class="mut">These behaviors come from the linked official pages as of the check date and change over time; re-verify before depending on them.</p>
+
+<h2>4. Proving the agent loaded the right revision</h2>
+<p>Rule parity is never assumed. Each task starts with a quote-back check:</p>
+<ol>
+<li>The packet's first line is its stamped revision: the source commit hash and export date (section 2).</li>
+<li>The agent's first reply must quote that stamp and list the instruction files it loaded. This matches each tool's own guidance: the Codex guide's verification step is "Codex quotes the items" from the loaded file; Hermes attaches a provenance header to each loaded file; Claude Code v2.1.283+ can audit instruction files with <code>/doctor prompt-audit</code>.</li>
+<li>If the quote is missing or wrong, stop. The agent is not working from the current rules, and its output should not be used.</li>
+</ol>
+<p>A correct quote shows the packet was visible to the agent. It does not prove the agent read everything or will follow it; the controls in section 6 and the transcript review in section 8 stay necessary.</p>
+
+<h2>5. Local browser operation (official docs)</h2>
+<div class="card">
+<h3>Claude Code + Claude in Chrome</h3>
+<ul>
+<li>Drives a visible Chrome, Edge or other Chromium window; shares that browser's login state. Per-site permission prompts gate browser actions.</li>
+<li>Eligibility: a direct Anthropic plan (Pro, Max, Ultra, Team or Enterprise) and extension v1.0.36 or later. Not available through third-party providers (Bedrock, Foundry and similar), not on WSL, and not with API-key authentication; a claude.ai sign-in is required.</li>
+<li>Session recordings (GIF) capture everything visible, including account details on signed-in pages; review before sharing.</li>
+</ul>
+<h3>Codex + MCP</h3>
+<ul>
+<li>Connects to MCP servers through <code>config.toml</code>, shared across the desktop app, CLI and IDE extension; a browser server such as Microsoft's Playwright MCP gives local browser control.</li>
+</ul>
+<h3>Hermes Agent</h3>
+<ul>
+<li>Open source and self-hosted; browser ability depends on the tools wired in.</li>
+</ul>
+</div>
+<p><span class="tag warn">Important</span><strong>Local execution is not local processing.</strong> An agent running on your computer still sends prompts and page content to its model provider's cloud, unless you deliberately self-host a model. Treat anything the agent can see as disclosed to its provider, and scope packets accordingly.</p>
+<ul>
+<li>Use a <strong>separate, clean browser profile</strong> for agent work, not the daily signed-in profile. Sign in only to what the task needs, when it needs it.</li>
+<li>When a site presents a normal human-verification prompt in its own flow, the agent <strong>completes it through the site's provided prompt</strong> where supported and appropriate. It never bypasses access controls, and never uses solver services or evasion. Verification that involves a phone, SMS or an account is not the agent's to complete: only that step pauses, and the rest of the task keeps moving through other legitimate routes or alternate sources rather than stopping outright.</li>
+</ul>
+
+<h2>6. Permission controls over written promises</h2>
+<p>Do not rely on the packet saying "read-only". Enforce it with real controls where the tool supports them:</p>
+<ul>
+<li><strong>Codex:</strong> sandbox and approval settings, for example <code>default_permissions = ":read-only"</code> and an interactive <code>approval_policy</code>, in <code>config.toml</code>.</li>
+<li><strong>Claude Code:</strong> permission modes and rules (<code>/permissions</code>) plus per-site browser permissions (<code>/chrome</code>).</li>
+<li><strong>Environment:</strong> a dedicated OS user or browser profile, and no credentials, API keys or tokens present in the agent's environment unless the task requires them.</li>
+</ul>
+<p>Two limits to keep in mind. A filesystem sandbox restricts local writes; it does not make browser actions read-only, because clicks and submissions still act on live sites. Keep browser tasks to reading and capturing unless the packet explicitly allows interaction. And give the agent one writable, isolated output folder for its artifacts; everything else stays unwritable.</p>
+
+<h2>7. The task packet</h2>
+<p>Every handoff is one written packet. Template:</p>
+<pre>Task packet
+  Revision:    &lt;source commit&gt; (&lt;export date&gt;)
+               quote this back first
+  Goal:        the one outcome wanted
+  In scope:    sites, folders, accounts that may be used
+  Out:         everything else; explicit no-go list
+  Access:      tier 1 public rules / tier 2 brief / tier 3 scoped export
+  Controls:    sandbox mode, permission settings, browser profile
+  Inputs:      links and files provided
+  Outputs:     artifact + format (e.g. one-page summary + screenshots),
+               written only to the output folder
+  Report-back: what was done, found, blocked; where files were written
+  Time box:    e.g. 45 minutes, then stop and report</pre>
+<h3>Access tiers (narrowest first)</h3>
+<ul>
+<li><strong>Tier 1, public rules:</strong> the public rulebook only.</li>
+<li><strong>Tier 2, project brief:</strong> one page of task-specific facts.</li>
+<li><strong>Tier 3, scoped export:</strong> only the rule files relevant to this task, copied fresh into a packet and reviewed line by line before handover. Never the whole private repository.</li>
+</ul>
+<h3>Filled example (public, no account needed)</h3>
+<div class="card">
+<p><span class="tag info">Example</span>Goal: survey how three named public websites in one category present a specific feature. Scope: those three sites only, no sign-in, no account creation. Access: tier 1. Controls: read-only sandbox profile, separate clean browser profile, one writable output folder. Outputs: a one-page summary plus one screenshot per site. Report-back: sites visited, findings, anything blocked. Time box: 45 minutes. A pilot like this needs no changes to existing rules and no broad access.</p>
+</div>
+
+<h2>8. Review rubric and honest rollback</h2>
+<p>Before anything the agent produced is used:</p>
+<ul>
+<li>Output matches the packet's goal and format.</li>
+<li>The revision quote is correct, and the loaded-files list matches what was handed over.</li>
+<li>Sources are cited and checkable.</li>
+<li>The transcript shows no out-of-scope actions, and no data was written outside the listed locations.</li>
+<li>Screenshots and recordings were reviewed before any sharing; they can capture account details.</li>
+</ul>
+<p><span class="tag warn">Honest rollback</span>Ending the task stops future runs, but closing the task alone may leave persistent access behind. Check for and remove anything that keeps access alive: saved site permissions, installed extensions or MCP servers, configuration changes, background processes, and any credentials issued for the task. Then delete local copies. What rollback cannot do is un-share what the agent already processed: treat anything it saw as seen by the agent and its provider. This is why packets stay narrow in the first place.</p>
+
+<h2>9. Phase gates</h2>
+<table>
+<tr><th>Gate</th><th>What runs</th><th>Pass criteria</th></tr>
+<tr><td><span class="tag info">0 · Pilot</span></td><td>One public, no-account task (section 7 example). No rule changes, no broad access.</td><td>Rubric clean; report-back complete; total effort clearly below doing it by hand.</td></tr>
+<tr><td><span class="tag info">1 · Repeat</span></td><td>Same pattern with a tier 3 scoped export packet.</td><td>Packet contained nothing unrelated; revision quoted correctly; output reusable without rework.</td></tr>
+<tr><td><span class="tag info">2 · Widen</span></td><td>Fixed routines to dedicated workers; parallel specialists exchanging packets.</td><td>Coordination cost measurably below doing the work solo, over a set period. Fixed routines suit dedicated workers; research and design only gain from parallel specialists when this exchange format stays explicit.</td></tr>
+</table>
+
+<h2>10. Reuse vs adapt vs build</h2>
+<table>
+<tr><th>Route</th><th>What it means</th><th>Cost</th><th>Verdict</th></tr>
+<tr><td>Reuse as-is</td><td>AGENTS.md standard plus each agent's native discovery</td><td>No added software cost. Usage still consumes each agent's plan quota or API budget; that varies by plan and is not estimated here</td><td><span class="tag ok">Adopt</span></td></tr>
+<tr><td>Adapt</td><td>An export script and the packet template</td><td>Trivial one-time effort</td><td><span class="tag info">Add when handoffs are regular</span></td></tr>
+<tr><td>Build</td><td>A custom multi-agent orchestration layer</td><td>Real, ongoing maintenance</td><td><span class="tag hold">Not for the first phase</span></td></tr>
+</table>
+<p class="mut">Running costs: each agent needs its own subscription or API quota, and plan eligibility gates some features (the Chrome integration requires a direct Anthropic plan). Check current official pricing and eligibility before committing.</p>
+
+<h2>11. Decisions for the reader</h2>
+<ul>
+<li>Pick the pilot task (a public, no-account survey is the lowest-risk start).</li>
+<li>Check the agent's version and your plan's eligibility for the features you want.</li>
+<li>Create the separate browser profile before any browser task.</li>
+<li>Decide what a tier 3 packet may contain, and review each one before handover.</li>
+</ul>
+
+<h2>12. Sources (official, checked 2026-12-11)</h2>
+<ul>
+<li>AGENTS.md standard: <a href="https://agents.md/">https://agents.md/</a></li>
+<li>Claude Code memory and AGENTS.md: <a href="https://code.claude.com/docs/en/memory">https://code.claude.com/docs/en/memory</a></li>
+<li>Claude Code with Chrome: <a href="https://code.claude.com/docs/en/chrome">https://code.claude.com/docs/en/chrome</a></li>
+<li>Claude Code permissions: <a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a></li>
+<li>Codex custom instructions with AGENTS.md: <a href="https://developers.openai.com/codex/guides/agents-md">https://developers.openai.com/codex/guides/agents-md</a></li>
+<li>Codex configuration reference (sandbox, approvals, MCP): <a href="https://learn.chatgpt.com/docs/config-file/config-reference">https://learn.chatgpt.com/docs/config-file/config-reference</a></li>
+<li>Codex and ChatGPT MCP: <a href="https://learn.chatgpt.com/docs/extend/mcp">https://learn.chatgpt.com/docs/extend/mcp</a></li>
+<li>Hermes Agent, which file does what: <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/which-file-does-what.md">https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/which-file-does-what.md</a></li>
+<li>Hermes Agent, context files: <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/context-files.md">https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/context-files.md</a></li>
+</ul>
+
+<div class="lang">
+<h1>代理交接手冊:共用規則空間與有界限的任務</h1>
+<div class="meta">v1 · 2026-12-11 · 通用、可重複使用的手冊</div>
+
+<h2>1. 這是什麼</h2>
+<p>一份實作手冊:如何把有界限的任務交給其他代理(包括會操作本機瀏覽器的代理與領域專精代理),同時維持一個每個代理都讀取的共用規則空間。內容涵蓋空間結構、各代理實際讀取什麼、如何打包任務、如何審核與回退。不預設任何特定環境;擴大存取之前請先走完第 9 節的階段門檻。</p>
+
+<h2>2. 資料空間結構</h2>
+<p>規則空間用一個私有 Git 倉庫,配置固定:</p>
+<pre>workspace/
+  AGENTS.md
+  policies/
+  preferences/
+  projects/&lt;名稱&gt;/
+    AGENTS.md
+    RUNBOOK.md
+  schedules/
+  exports/</pre>
+<ul>
+<li><code>AGENTS.md</code>:根規則,最先讀。<code>policies/</code>:權限、隱私、花費限制。<code>preferences/</code>:風格、語言、工作方式。</li>
+<li><code>projects/&lt;名稱&gt;/</code>:每個專案一個資料夾;AGENTS.md 放專案規則,RUNBOOK.md 寫例行工作的做法。</li>
+<li><code>schedules/</code>:例行項目與時間。<code>exports/</code>:範圍限定的任務包,每次新任務重新產生。</li>
+<li>受版控的檔案只放版本與日期行。產生任務包時,再把<strong>來源 commit</strong>(<code>git rev-parse</code>)與匯出日期<strong>蓋在匯出包上</strong>:雜湊只存在匯出包上,不寫進受版控的檔案,因為檔案不可能包含自己的 commit 雜湊。「代理有沒有讀到正確版本的規則」因此可以查證,而不是假設。</li>
+<li>這裡不放任何秘密:不放 token、密碼、卡號或私人帳務資料。憑證放在密碼庫,永遠不成為任務包的一部分。</li>
+<li>只產生匯出包,不交出整個倉庫。見第 7 節。</li>
+</ul>
+
+<h2>3. 各代理讀取什麼(官方文件,2026-12-11 查證)</h2>
+<table>
+<tr><th>代理</th><th>指示檔讀取方式</th><th>確切注意事項</th></tr>
+<tr><td>Claude Code</td><td>工作目錄或以上沒有 CLAUDE.md 時原生讀取 AGENTS.md;有 CLAUDE.md 則預設以它為準,其他情況可用一行 <code>@AGENTS.md</code> 匯入。</td><td>需要 v2.1.277 以上且內建 AGENTS.md 外掛啟用;v2.1.281 之前的版本部分工作階段類型不支援。依賴之前先確認自己的版本。</td></tr>
+<tr><td>Codex</td><td>先讀全域 <code>~/.codex/AGENTS.md</code>,再從專案根目錄逐層往下讀各層 AGENTS.md。</td><td>合併指示預設上限 32 KiB(<code>project_doc_max_bytes</code>);超過上限會被截斷,規則多時要分到各目錄或刻意調高上限。</td></tr>
+<tr><td>Hermes Agent</td><td>AGENTS.md 是主要專案脈絡檔,會合併 git 根目錄到工作目錄的整條鏈;SOUL.md 是獨立載入的全域人格檔。</td><td>每個工作階段只載入一種專案脈絡(<code>.hermes.md</code> 會遮蔽 AGENTS.md);指向專案根目錄之外的符號連結會被忽略。</td></tr>
+</table>
+<p class="mut">以上行為來自查證日當天的官方頁面,之後可能改變;依賴前請重新確認。</p>
+
+<h2>4. 證明代理讀到正確版本</h2>
+<p>不假設規則一致。每個任務從「回引檢查」開始:</p>
+<ol>
+<li>任務包第一行是蓋上的版本:來源 commit 雜湊與匯出日期(第 2 節)。</li>
+<li>代理的第一則回覆必須回引該標記,並列出它載入的指示檔。這符合各工具的官方做法:Codex 指南的驗證步驟就是「Codex 會引述」所載入檔案的內容;Hermes 會為每個載入的檔案加上來源標頭;Claude Code v2.1.283 以上可用 <code>/doctor prompt-audit</code> 稽核指示檔。</li>
+<li>沒有回引或回引錯誤就停止:代理不是用目前的規則在工作,產出不可使用。</li>
+</ol>
+<p>回引正確只表示代理看得見任務包,不能證明它讀完所有內容或一定會遵守;第 6 節的控管與第 8 節的紀錄審核仍然必要。</p>
+
+<h2>5. 本機瀏覽器操作(官方文件)</h2>
+<div class="card">
+<h3>Claude Code + Claude in Chrome</h3>
+<ul>
+<li>驅動可見的 Chrome、Edge 或其他 Chromium 視窗;共用該瀏覽器的登入狀態。瀏覽器動作以逐網站權限提示把關。</li>
+<li>資格:需要 Anthropic 直接方案(Pro、Max、Ultra、Team 或 Enterprise)與擴充功能 v1.0.36 以上;不支援第三方供應商(Bedrock、Foundry 等),不支援 WSL,API 金鑰模式無法使用,需以 claude.ai 帳號登入。</li>
+<li>工作階段錄影(GIF)會錄下畫面上的一切,包括已登入頁面的帳號資訊;分享前必須檢查。</li>
+</ul>
+<h3>Codex + MCP</h3>
+<ul>
+<li>透過 <code>config.toml</code> 連接 MCP 伺服器,桌面 app、CLI 與 IDE 擴充共用設定;接上如 Microsoft Playwright MCP 的瀏覽器伺服器即可操作本機瀏覽器。</li>
+</ul>
+<h3>Hermes Agent</h3>
+<ul>
+<li>開源、自行架設;瀏覽器能力取決於接入的工具。</li>
+</ul>
+</div>
+<p><span class="tag warn">重要</span><strong>在本機執行不等於在本機處理。</strong>代理跑在你的電腦上,提示與頁面內容仍會送到模型供應商的雲端,除非刻意自架模型。代理看得到的內容,都應視為已揭露給其供應商,任務包範圍要據此限縮。</p>
+<ul>
+<li>代理工作使用<strong>獨立、乾淨的瀏覽器設定檔</strong>,不用日常已登入的那個;只在任務需要時登入需要的服務。</li>
+<li>網站以自身流程提出一般人機驗證時,代理在可行且適當的範圍內<strong>依站方提供的提示完成驗證</strong>;不繞過存取控制,不用代破解決服務、不做規避。涉及電話、簡訊或帳號的驗證不由代理完成:只暫停需要驗證的那一步,其餘工作經由其他合法管道或替代來源繼續推進,不讓整個任務因此停擺。</li>
+</ul>
+
+<h2>6. 用實際權限控管,不只靠文字承諾</h2>
+<p>不要只依賴任務包上寫「唯讀」。工具支援的地方,用實際控管強制執行:</p>
+<ul>
+<li><strong>Codex:</strong>在 <code>config.toml</code> 設定沙箱與核准,例如 <code>default_permissions = ":read-only"</code> 搭配互動式 <code>approval_policy</code>。</li>
+<li><strong>Claude Code:</strong>權限模式與規則(<code>/permissions</code>),加上逐網站瀏覽器權限(<code>/chrome</code>)。</li>
+<li><strong>環境:</strong>專用的作業系統使用者或瀏覽器設定檔;除非任務需要,代理的環境裡不放任何憑證、API 金鑰或 token。</li>
+</ul>
+<p>兩個要記住的限制。檔案系統沙箱只限制本機寫入,不會讓瀏覽器動作變成唯讀,因為點擊與送出仍作用在真實網站上;除非任務包明確允許互動,瀏覽器任務以讀取與截取為限。另外,給代理一個可寫的、隔離的產出資料夾放成果,其他位置維持不可寫。</p>
+
+<h2>7. 任務包</h2>
+<p>每次交接都是一份書面任務包。範本:</p>
+<pre>任務包
+  版本:      &lt;來源 commit&gt; (&lt;匯出日期&gt;)
+             先回引這一行
+  目標:      要的唯一成果
+  範圍內:    可使用的網站、資料夾、帳號
+  範圍外:    其他一切;明列禁止事項
+  存取:      第 1 級公開規則 / 第 2 級簡報 / 第 3 級限定匯出
+  控管:      沙箱模式、權限設定、瀏覽器設定檔
+  輸入:      提供的連結與檔案
+  產出:      成果與格式(例如一頁摘要加截圖),
+             只寫到產出資料夾
+  回報:      做了什麼、發現什麼、哪裡卡住、檔案寫到哪
+  時限:      例如 45 分鐘,時間到就停下來回報</pre>
+<h3>存取層級(從最窄開始)</h3>
+<ul>
+<li><strong>第 1 級,公開規則:</strong>只用公開規則書。</li>
+<li><strong>第 2 級,專案簡報:</strong>一頁任務相關的事實。</li>
+<li><strong>第 3 級,限定匯出:</strong>只複製與此任務相關的規則檔,重新產生成任務包,交出之前逐行檢查。絕不交出整個私有倉庫。</li>
+</ul>
+<h3>填好的例子(公開、不需要帳號)</h3>
+<div class="card">
+<p><span class="tag info">例子</span>目標:調查三個指定的公開網站如何呈現某個功能。範圍:只有那三個網站,不登入、不註冊。存取:第 1 級。控管:唯讀沙箱設定檔、獨立乾淨的瀏覽器設定檔、一個可寫的產出資料夾。產出:一頁摘要,每站一張截圖。回報:看了哪些站、發現、卡住的事項。時限:45 分鐘。這類試行不需要改動任何現行規則,也不需要廣泛存取。</p>
+</div>
+
+<h2>8. 審核清單與誠實的回退</h2>
+<p>使用代理的任何產出之前:</p>
+<ul>
+<li>產出符合任務包的目標與格式。</li>
+<li>版本回引正確,載入檔案清單與交出的內容一致。</li>
+<li>來源有標明且可以查證。</li>
+<li>過程紀錄沒有超出範圍的動作,也沒有把資料寫到未列出的位置。</li>
+<li>截圖與錄影在分享前已檢查;它們可能錄下帳號資訊。</li>
+</ul>
+<p><span class="tag warn">誠實的回退</span>結束任務能停止後續執行,但只關閉任務可能留下持續的存取。要檢查並移除任何讓存取存活的東西:已儲存的網站權限、已安裝的擴充功能或 MCP 伺服器、設定變更、背景程序,以及為任務發出的憑證;然後再刪除本機複製。回退無法取消已發生的揭露:代理處理過的內容,應視為代理與其供應商都已看過。這正是任務包一開始就要窄的理由。</p>
+
+<h2>9. 階段門檻</h2>
+<table>
+<tr><th>門檻</th><th>做什麼</th><th>通過條件</th></tr>
+<tr><td><span class="tag info">0 · 試行</span></td><td>一個公開、免帳號的任務(第 7 節的例子)。不改規則、不給廣泛存取。</td><td>審核清單全部通過;回報完整;總花費明顯低於自己動手做。</td></tr>
+<tr><td><span class="tag info">1 · 重複</span></td><td>同樣模式,改用第 3 級限定匯出任務包。</td><td>任務包沒有夾帶無關內容;版本回引正確;產出不必重做即可使用。</td></tr>
+<tr><td><span class="tag info">2 · 擴大</span></td><td>固定例行交給專責代理;平行專精代理以任務包交換資訊。</td><td>在設定的期間內,協調成本可衡量地低於單獨完成。固定例行適合專責代理;研究與設計只有在交換格式保持明確時,平行專精才有收益。</td></tr>
+</table>
+
+<h2>10. 直接用、整合、自建</h2>
+<table>
+<tr><th>路線</th><th>內容</th><th>成本</th><th>結論</th></tr>
+<tr><td>直接用</td><td>AGENTS.md 標準加上各代理的原生讀取</td><td>不新增軟體成本。但使用仍會消耗各代理的方案額度或 API 預算,金額依方案而定,這裡不做估算</td><td><span class="tag ok">採用</span></td></tr>
+<tr><td>整合</td><td>匯出腳本與任務包範本</td><td>一次性、極低</td><td><span class="tag info">交接成為常態時再加</span></td></tr>
+<tr><td>自建</td><td>自製多代理編排層</td><td>真實且持續的維護成本</td><td><span class="tag hold">第一階段不做</span></td></tr>
+</table>
+<p class="mut">運行成本:每個代理需要各自的訂閱或 API 額度,部分功能有方案資格限制(Chrome 整合需要 Anthropic 直接方案)。承諾之前以官方最新價格與資格說明為準。</p>
+
+<h2>11. 留給讀者的決定</h2>
+<ul>
+<li>選定試行任務(公開、免帳號的調查風險最低)。</li>
+<li>確認代理版本,以及你的方案是否符合想用的功能資格。</li>
+<li>任何瀏覽器任務之前,先建立獨立的瀏覽器設定檔。</li>
+<li>決定第 3 級任務包可以包含什麼,並在交出之前逐包檢查。</li>
+</ul>
+
+<h2>12. 來源(官方,2026-12-11 查證)</h2>
+<ul>
+<li>AGENTS.md 標準: <a href="https://agents.md/">https://agents.md/</a></li>
+<li>Claude Code 記憶與 AGENTS.md: <a href="https://code.claude.com/docs/en/memory">https://code.claude.com/docs/en/memory</a></li>
+<li>Claude Code 搭配 Chrome: <a href="https://code.claude.com/docs/en/chrome">https://code.claude.com/docs/en/chrome</a></li>
+<li>Claude Code 權限設定: <a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a></li>
+<li>Codex 的 AGENTS.md 自訂指示: <a href="https://developers.openai.com/codex/guides/agents-md">https://developers.openai.com/codex/guides/agents-md</a></li>
+<li>Codex 設定參考(沙箱、核准、MCP): <a href="https://learn.chatgpt.com/docs/config-file/config-reference">https://learn.chatgpt.com/docs/config-file/config-reference</a></li>
+<li>Codex 與 ChatGPT 的 MCP: <a href="https://learn.chatgpt.com/docs/extend/mcp">https://learn.chatgpt.com/docs/extend/mcp</a></li>
+<li>Hermes Agent 檔案對照: <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/which-file-does-what.md">https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/which-file-does-what.md</a></li>
+<li>Hermes Agent 脈絡檔: <a href="https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/context-files.md">https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/context-files.md</a></li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
