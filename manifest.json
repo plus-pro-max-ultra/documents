@@ -8,6 +8,13 @@
   },
   {
     "project": "小說站閱讀體驗",
+    "title": "小說站抓取規則（文字版）",
+    "version": "1.0",
+    "date": "2026-12-16",
+    "file": "novel-reading-ux/novel-scraping-rules_v1.0_2026-12-16.md"
+  },
+  {
+    "project": "小說站閱讀體驗",
     "title": "小說站正式部署手冊",
     "version": "1.7-r5",
     "date": "2026-12-16",
