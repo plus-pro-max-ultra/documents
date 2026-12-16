@@ -8,6 +8,13 @@
   },
   {
     "project": "小說站閱讀體驗",
+    "title": "小說站書籍匯入規格",
+    "version": "1.0",
+    "date": "2026-12-16",
+    "file": "novel-reading-ux/book-import-format-spec_v1.0_2026-12-16.pdf"
+  },
+  {
+    "project": "小說站閱讀體驗",
     "title": "小說站正式建置定案",
     "version": "1.7",
     "date": "2026-12-15",
