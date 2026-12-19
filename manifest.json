@@ -1,6 +1,14 @@
 [
   {
     "project": "小說站閱讀體驗",
+    "title": "中國網路小說現況與書山標籤提案（草案）",
+    "version": "1.0",
+    "date": "2026-12-19",
+    "file": "novel-reading-ux/drafts/shushan-taxonomy_v1.0_2026-12-19.pdf",
+    "status": "draft"
+  },
+  {
+    "project": "小說站閱讀體驗",
     "title": "小說站資訊與連結架構（草案）",
     "version": "0.3",
     "date": "2026-12-17",
