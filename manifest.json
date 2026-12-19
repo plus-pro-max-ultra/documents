@@ -1,6 +1,22 @@
 [
   {
     "project": "小說站閱讀體驗",
+    "title": "華文小說抓取準則",
+    "version": "0.1",
+    "date": "2026-12-19",
+    "file": "novel-reading-ux/drafts/shushan-capture-guide_v0.1_2026-12-19.md",
+    "status": "draft"
+  },
+  {
+    "project": "小說站閱讀體驗",
+    "title": "書山設定確認表",
+    "version": "0.1",
+    "date": "2026-12-19",
+    "file": "novel-reading-ux/drafts/shushan-capture-settings_v0.1_2026-12-19.md",
+    "status": "draft"
+  },
+  {
+    "project": "小說站閱讀體驗",
     "title": "書山分類研究提案",
     "version": "1.0",
     "date": "2026-12-19",
