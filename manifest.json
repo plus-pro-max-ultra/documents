@@ -1,5 +1,13 @@
 [
   {
+    "project": "瀏覽器工具",
+    "title": "YouTube 分類與篩選機制",
+    "version": "0.1",
+    "date": "2026-12-25",
+    "listed_date": "2026-12-27",
+    "file": "browser-tools/youtube-classification-and-filtering_v0.1_2026-12-25.pdf"
+  },
+  {
     "project": "小說站閱讀體驗",
     "title": "華文小說抓取準則",
     "version": "0.2",
