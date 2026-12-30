@@ -167,7 +167,7 @@
   },
   {
     "project": "遠方誌",
-    "title": "編輯準則",
+    "title": "編輯準則（已被 v3 取代）",
     "version": "2",
     "date": "2026-11-03",
     "file": "journal-for-far/editorial-guidelines_v2_2026-11-03.pdf"
@@ -397,5 +397,12 @@
     "version": "2",
     "date": "2026-12-31",
     "file": "journal-for-far/writing-lessons_v2_2026-12-31.html"
+  },
+  {
+    "project": "遠方誌",
+    "title": "編輯準則",
+    "version": "3",
+    "date": "2026-12-31",
+    "file": "journal-for-far/editorial-guidelines_v3_2026-12-31.pdf"
   }
 ]
