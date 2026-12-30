@@ -383,5 +383,12 @@
     "version": "1",
     "date": "2026-12-31",
     "file": "journal-for-far/faraway-zine-audit_v1_2026-12-31.pdf"
+  },
+  {
+    "project": "瀏覽器工具",
+    "title": "YouTube 篩選規則 v0.2.5（自動播放守門）",
+    "version": "0.2.5",
+    "date": "2026-12-31",
+    "file": "browser-tools/youtube-filter-autoplay_v0.2.5_2026-12-31.md"
   }
 ]
