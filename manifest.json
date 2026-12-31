@@ -1,5 +1,12 @@
 [
   {
+    "project": "小說站閱讀體驗",
+    "title": "小說站開啟速度：三個做法與實測",
+    "version": "1.0",
+    "date": "2026-12-31",
+    "file": "novel-reading-ux/startup-load-options_v1.0_2026-12-31.pdf"
+  },
+  {
     "project": "瀏覽器工具",
     "title": "YouTube 分類與篩選機制",
     "version": "0.1",
